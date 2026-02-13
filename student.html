@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial; background: linear-gradient(to right,#1e3c72,#2a5298); color:white; margin:0; padding:0; }
+        .container { max-width:700px; margin:50px auto; background:rgba(0,0,0,0.7); padding:30px; border-radius:12px; text-align:center; }
+        h2 { margin-bottom:20px; }
+        .info { margin-top:20px; font-size:18px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Student Dashboard</h2>
+    <div class="info">
+        <p id="attendanceInfo"></p>
+        <p id="gradesInfo"></p>
+    </div>
+</div>
+
+<script>
+    let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    let attendance = JSON.parse(localStorage.getItem("attendance")||"{}");
+    let grades = JSON.parse(localStorage.getItem("grades")||"{}");
+
+    document.getElementById("attendanceInfo").innerText = `Attendance: ${attendance[currentUser.username] || "Not marked yet"}`;
+    document.getElementById("gradesInfo").innerText = `Grade: ${grades[currentUser.username] || "No grades yet"}`;
+</script>
+</body>
+</html>

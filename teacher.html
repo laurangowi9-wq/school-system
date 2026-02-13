@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial; background: linear-gradient(to right,#1e3c72,#2a5298); color:white; margin:0; padding:0; }
+        .container { max-width:900px; margin:30px auto; background:rgba(0,0,0,0.7); padding:30px; border-radius:12px; }
+        h2 { text-align:center; margin-bottom:20px; }
+        table { width:100%; border-collapse: collapse; margin-top:20px; }
+        th, td { padding:10px; text-align:center; border-bottom:1px solid white; }
+        button { padding:8px 15px; margin:5px; font-size:14px; background:gold; border:none; border-radius:6px; cursor:pointer; }
+        button:hover { background:orange; }
+        select { padding:5px; border-radius:6px; border:none; }
+        .section { margin-top:25px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Teacher Dashboard</h2>
+
+    <div class="section">
+        <h3>Mark Attendance</h3>
+        <table id="attendanceTable">
+            <tr><th>Student</th><th>Status</th><th>Mark</th></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Enter Grades</h3>
+        <table id="gradesTable">
+            <tr><th>Student</th><th>Grade</th><th>Save</th></tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Get all students
+    let users = JSON.parse(localStorage.getItem("users"));
+    let students = users.filter(u=>u.role==="student");
+
+    // Attendance table
+    let attTable = document.getElementById("attendanceTable");
+    students.forEach(s=>{
+        let tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${s.username}</td>
+            <td>
+                <select id="att-${s.username}">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                </select>
+            </td>
+            <td><button onclick="saveAttendance('${s.username}')">Save</button></td>
+        `;
+        attTable.appendChild(tr);
+    });
+
+    // Grades table
+    let gradesTable = document.getElementById("gradesTable");
+    students.forEach(s=>{
+        let tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${s.username}</td>
+            <td><input type="text" id="grade-${s.username}" placeholder="Enter grade"></td>
+            <td><button onclick="saveGrade('${s.username}')">Save</button></td>
+        `;
+        gradesTable.appendChild(tr);
+    });
+
+    function saveAttendance(username){
+        let status = document.getElementById(`att-${username}`).value;
+        let attendance = JSON.parse(localStorage.getItem("attendance")||"{}");
+        attendance[username] = status;
+        localStorage.setItem("attendance", JSON.stringify(attendance));
+        alert(`✅ Attendance saved for ${username}`);
+    }
+
+    function saveGrade(username){
+        let grade = document.getElementById(`grade-${username}`).value.trim();
+        if(!grade){ alert("Enter grade!"); return; }
+        let grades = JSON.parse(localStorage.getItem("grades")||"{}");
+        grades[username] = grade;
+        localStorage.setItem("grades", JSON.stringify(grades));
+        alert(`✅ Grade saved for ${username}`);
+    }
+</script>
+</body>
+</html>

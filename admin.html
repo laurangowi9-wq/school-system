@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial; background: linear-gradient(to right,#2a5298,#1e3c72); color:white; margin:0; padding:0; }
+        .container { max-width:800px; margin:30px auto; background:rgba(0,0,0,0.7); padding:30px; border-radius:12px; }
+        h2 { text-align:center; }
+        input, select { width:90%; padding:10px; margin:8px 0; border-radius:6px; border:none; font-size:16px; }
+        button { padding:10px 25px; margin:10px 0; font-size:16px; background:gold; border:none; border-radius:6px; cursor:pointer;}
+        button:hover { background:orange;}
+        .user-list { margin-top:20px; }
+        .user-item { background:rgba(255,255,255,0.1); padding:8px; margin:5px 0; border-radius:6px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Admin Dashboard</h2>
+    <h3>Create New User</h3>
+    <input type="text" id="newUsername" placeholder="Username">
+    <input type="password" id="newPassword" placeholder="Password">
+    <select id="role">
+        <option value="">Select Role</option>
+        <option value="teacher">Teacher</option>
+        <option value="student">Student</option>
+    </select>
+    <button onclick="createUser()">Create User</button>
+
+    <h3>Existing Users</h3>
+    <div id="userList" class="user-list"></div>
+</div>
+
+<script>
+    function updateUserList(){
+        let users = JSON.parse(localStorage.getItem("users"));
+        let listDiv = document.getElementById("userList");
+        listDiv.innerHTML = "";
+        users.forEach(u => {
+            listDiv.innerHTML += `<div class='user-item'>${u.username} | Role: ${u.role}</div>`;
+        });
+    }
+
+    function createUser(){
+        let uname = document.getElementById("newUsername").value.trim();
+        let pass = document.getElementById("newPassword").value.trim();
+        let role = document.getElementById("role").value;
+        if(!uname || !pass || !role){ alert("Fill all fields"); return; }
+
+        let users = JSON.parse(localStorage.getItem("users"));
+        if(users.find(u=>u.username===uname)){ alert("Username already exists!"); return; }
+
+        users.push({username: uname, password: pass, role: role});
+        localStorage.setItem("users", JSON.stringify(users));
+        alert("✅ User created!");
+        document.getElementById("newUsername").value="";
+        document.getElementById("newPassword").value="";
+        document.getElementById("role").value="";
+        updateUserList();
+    }
+
+    // Initialize
+    updateUserList();
+</script>
+
+</body>
+</html>
